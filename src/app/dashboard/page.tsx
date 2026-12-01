@@ -67,8 +67,8 @@ export default function DashboardPage() {
         <Link href="/" className="brand"><span className="brand-mark">C</span><span>Cyber<span className="brand-light">Path</span><small>LEARN · PRACTICE · GROW</small></span></Link>
         <div className="dashboard-menu-label">WORKSPACE</div>
         <Link className="dashboard-nav active" href="/dashboard"><span>▦</span> لوحة التحكم</Link>
-        <a className="dashboard-nav" href="#learning"><span>⌘</span> مسارات التعلم</a>
-        <a className="dashboard-nav" href="#resources"><span>◫</span> المكتبة</a>
+        <Link className="dashboard-nav" href="/courses"><span>⌘</span> مسارات التعلم</Link>
+        <Link className="dashboard-nav" href="/resources"><span>◫</span> المكتبة</Link>
         <a className="dashboard-nav" href="#progress"><span>◷</span> تقدمي</a>
         <div className="dashboard-side-bottom"><span className="status-dot" /> المنصة تعمل بنسخة التطوير <small>CYBERPATH 2.0</small></div>
       </aside>
@@ -102,7 +102,7 @@ export default function DashboardPage() {
               <div><span className="path-number">02</span><div><strong>مقدمة في الأمن السيبراني</strong><small>Cybersecurity Foundations</small></div><span className="path-arrow">↗</span></div>
               <div><span className="path-number">03</span><div><strong>Linux للمبتدئين</strong><small>Linux Essentials</small></div><span className="path-arrow">↗</span></div>
             </div>
-            <Link href="/#paths" className="dashboard-action">استكشف المسارات <span>←</span></Link>
+            <Link href="/courses" className="dashboard-action">استكشف المسارات <span>←</span></Link>
           </section>
           <section className="dashboard-panel progress-panel" id="progress">
             <div className="panel-heading"><div><span className="dashboard-kicker">YOUR ACTIVITY</span><h3>ملخص التقدم</h3></div><span className="panel-icon">◷</span></div>
