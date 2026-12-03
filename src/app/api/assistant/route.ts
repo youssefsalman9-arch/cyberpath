@@ -1,8 +1,17 @@
 import {NextRequest,NextResponse} from "next/server";
+import {cookies} from "next/headers";
+import {createServerClient} from "@supabase/ssr";
 export const runtime="nodejs";
 export async function POST(request:NextRequest){
  const key=process.env.OPENAI_API_KEY;
  if(!key)return NextResponse.json({error:"مساعد الذكاء الاصطناعي يحتاج إعداد مفتاح الخدمة من مسؤول المنصة."},{status:503});
+ const rawUrl=process.env.NEXT_PUBLIC_SUPABASE_URL;
+ const anonKey=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+ if(!rawUrl||!anonKey)return NextResponse.json({error:"إعدادات تسجيل الدخول غير مكتملة."},{status:503});
+ const cookieStore=await cookies();
+ const supabase=createServerClient(new URL(rawUrl.trim()).origin,anonKey.trim(),{cookies:{getAll(){return cookieStore.getAll();},setAll(values){try{values.forEach(({name,value,options})=>cookieStore.set(name,value,options));}catch{}}}});
+ const {data:{user},error:authError}=await supabase.auth.getUser();
+ if(authError||!user)return NextResponse.json({error:"سجّل الدخول لاستخدام مساعد التعلم."},{status:401});
  let body:{question?:string};
  try{body=await request.json();}catch{return NextResponse.json({error:"الطلب غير صالح."},{status:400});}
  const question=String(body.question??"").trim();
