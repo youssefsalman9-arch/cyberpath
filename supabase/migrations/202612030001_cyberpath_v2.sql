@@ -229,3 +229,8 @@ on conflict (id) do nothing;
 -- To grant the first administrator after running this migration, run a separate
 -- SQL statement in the Supabase SQL editor using the administrator's account email:
 -- update public.cp_profiles set role = 'admin' where email = 'YOUR_ADMIN_EMAIL';
+
+
+-- Optional personal profile details
+alter table public.cp_profiles
+  add column if not exists birth_date date;
