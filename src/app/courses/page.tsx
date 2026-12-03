@@ -15,7 +15,7 @@ export default function CoursesPage() {
 
   useEffect(()=>{let live=true;(async()=>{
     const {data:{user}}=await supabase.auth.getUser();
-    if(!user){window.location.assign("/");return;}
+    if(!user){window.location.assign("/login");return;}
     const [paths,enrollments]=await Promise.all([
       supabase.from("cp_learning_paths").select("id,slug,title,description,level,duration").eq("published",true).order("sort_order"),
       supabase.from("cp_enrollments").select("path_id").eq("user_id",user.id)
@@ -30,7 +30,7 @@ export default function CoursesPage() {
   async function enroll(pathId:string){
     setBusy(pathId);setError("");
     const {data:{user}}=await supabase.auth.getUser();
-    if(!user){window.location.assign("/");return;}
+    if(!user){window.location.assign("/login");return;}
     const {error:insertError}=await supabase.from("cp_enrollments").upsert({user_id:user.id,path_id:pathId},{onConflict:"user_id,path_id"});
     if(insertError)setError("لم نتمكن من تسجيلك في المسار. تحقق من إعداد قاعدة البيانات والصلاحيات.");
     else setJoined(current=>current.includes(pathId)?current:[...current,pathId]);
