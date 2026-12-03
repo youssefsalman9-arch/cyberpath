@@ -119,7 +119,8 @@ create table if not exists public.cp_certificates (
 );
 
 create index if not exists cp_lessons_path_order_idx on public.cp_lessons(path_id, sort_order);
-create unique index if not exists cp_resources_url_unique_idx on public.cp_resources(url);\ncreate index if not exists cp_posts_created_idx on public.cp_community_posts(created_at desc);
+create unique index if not exists cp_resources_url_unique_idx on public.cp_resources(url);
+create index if not exists cp_posts_created_idx on public.cp_community_posts(created_at desc);
 create index if not exists cp_comments_post_idx on public.cp_community_comments(post_id, created_at);
 
 alter table public.cp_profiles enable row level security;
