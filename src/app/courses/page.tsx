@@ -8,6 +8,7 @@ type PathRow = { id: string; slug: string; title: string; description: string; l
 export default function CoursesPage() {
   const [items,setItems]=useState<PathRow[]>([]);
   const [joined,setJoined]=useState<string[]>([]);
+  const [loggedIn,setLoggedIn]=useState(false);
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
   const [busy,setBusy]=useState("");
@@ -15,13 +16,11 @@ export default function CoursesPage() {
 
   useEffect(()=>{let live=true;(async()=>{
     const {data:{user}}=await supabase.auth.getUser();
-    if(!user){window.location.assign("/login");return;}
-    const [paths,enrollments]=await Promise.all([
-      supabase.from("cp_learning_paths").select("id,slug,title,description,level,duration").eq("published",true).order("sort_order"),
-      supabase.from("cp_enrollments").select("path_id").eq("user_id",user.id)
-    ]);
+    if(user)setLoggedIn(true);
+    const {data:paths,error:pathError}=await supabase.from("cp_learning_paths").select("id,slug,title,description,level,duration").eq("published",true).order("sort_order");
+    const {data:enrollments}=user ? await supabase.from("cp_enrollments").select("path_id").eq("user_id",user.id) : {data: [] as {path_id:string}[]};
     if(!live)return;
-    if(paths.error)setError("تعذر تحميل المسارات. تأكد من تشغيل ملف إعداد قاعدة البيانات في Supabase.");
+    if(pathError)setError("تعذر تحميل المسارات. تأكد من تشغيل ملف إعداد قاعدة البيانات في Supabase.");
     else setItems((paths.data??[]) as PathRow[]);
     setJoined((enrollments.data??[]).map(x=>x.path_id));
     setLoading(false);
@@ -40,6 +39,6 @@ export default function CoursesPage() {
   return <main className="dashboard-shell"><aside className="dashboard-sidebar"><Link href="/" className="brand"><span className="brand-mark">C</span><span>Cyber<span className="brand-light">Path</span><small>LEARN · PRACTICE · GROW</small></span></Link><div className="dashboard-menu-label">WORKSPACE</div><Link className="dashboard-nav" href="/dashboard">▦ لوحة التحكم</Link><Link className="dashboard-nav active" href="/courses">⌘ مسارات التعلم</Link><Link className="dashboard-nav" href="/resources">◫ المكتبة</Link></aside>
   <section className="dashboard-main"><header className="dashboard-header"><div><span className="dashboard-kicker">LEARNING PATHS</span><h1>مسارات التعلم</h1></div><Link className="dashboard-action" href="/dashboard">لوحة التحكم</Link></header>
   <section className="dashboard-welcome"><div><span className="dashboard-kicker">LEARN WITH DIRECTION</span><h2>اختر مسارك القادم</h2><p>سجّل في المسار، ادرس الدروس بالترتيب، وتابع إنجازك خطوة بخطوة.</p></div><div className="welcome-symbol">⌘</div></section>
-  {loading?<p className="dashboard-notice">جاري تحميل المسارات...</p>:error&&items.length===0?<p className="dashboard-notice" role="alert">{error}</p>:items.length===0?<section className="dashboard-panel"><h3>لا توجد مسارات منشورة</h3></section>:<div className="dashboard-catalog">{items.map((item,index)=><article className="dashboard-panel catalog-card" key={item.id}><span className="dashboard-kicker">PATH {String(index+1).padStart(2,"0")}</span><h3>{item.title}</h3><p>{item.description}</p><div className="catalog-meta"><span>{item.level}</span><span>{item.duration}</span></div><div className="feature-actions"><Link className="dashboard-action" href={"/courses/"+item.slug}>عرض الدروس</Link>{joined.includes(item.id)?<span className="feature-enrolled">مسجل بالفعل</span>:<button className="feature-action-button" disabled={busy===item.id} onClick={()=>enroll(item.id)}>{busy===item.id?"جاري التسجيل...":"سجل في المسار"}</button>}</div></article>)}</div>}
+  {loading?<p className="dashboard-notice">جاري تحميل المسارات...</p>:error&&items.length===0?<p className="dashboard-notice" role="alert">{error}</p>:items.length===0?<section className="dashboard-panel"><h3>لا توجد مسارات منشورة</h3></section>:<div className="dashboard-catalog">{items.map((item,index)=><article className="dashboard-panel catalog-card" key={item.id}><span className="dashboard-kicker">PATH {String(index+1).padStart(2,"0")}</span><h3>{item.title}</h3><p>{item.description}</p><div className="catalog-meta"><span>{item.level}</span><span>{item.duration}</span></div><div className="feature-actions"><Link className="dashboard-action" href={"/courses/"+item.slug}>عرض الدروس</Link>{!loggedIn?<Link className="dashboard-action" href="/login">سجّل الدخول للانضمام</Link>:joined.includes(item.id)?<span className="feature-enrolled">مسجل بالفعل</span>:<button className="feature-action-button" disabled={busy===item.id} onClick={()=>enroll(item.id)}>{busy===item.id?"جاري التسجيل...":"سجل في المسار"}</button>}</div></article>)}</div>}
   {error&&items.length>0&&<p className="dashboard-notice" role="alert">{error}</p>}</section></main>;
 }
