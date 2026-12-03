@@ -5,7 +5,7 @@ import {createClient} from "@/lib/supabase/client";
 type Post={id:string;body:string;created_at:string;user_id:string};
 export default function CommunityPage(){
  const [posts,setPosts]=useState<Post[]>([]);const [body,setBody]=useState("");const [userId,setUserId]=useState("");const [busy,setBusy]=useState(false);const [error,setError]=useState("");
- async function load(){const sb=createClient();const {data:{user}}=await sb.auth.getUser();if(!user){window.location.assign("/");return;}setUserId(user.id);const {data,error:e}=await sb.from("cp_community_posts").select("id,body,created_at,user_id").order("created_at",{ascending:false}).limit(50);if(e)setError("تعذر تحميل المشاركات. تأكد من إعداد قاعدة البيانات.");else setPosts((data??[]) as Post[]);}
+ async function load(){const sb=createClient();const {data:{user}}=await sb.auth.getUser();if(!user){window.location.assign("/login");return;}setUserId(user.id);const {data,error:e}=await sb.from("cp_community_posts").select("id,body,created_at,user_id").order("created_at",{ascending:false}).limit(50);if(e)setError("تعذر تحميل المشاركات. تأكد من إعداد قاعدة البيانات.");else setPosts((data??[]) as Post[]);}
  useEffect(()=>{load();},[]);
  async function submit(event:FormEvent){event.preventDefault();const value=body.trim();if(value.length<2)return;setBusy(true);const {error:insertError}=await createClient().from("cp_community_posts").insert({user_id:userId,body:value});if(insertError)setError("تعذر نشر المشاركة.");else{setBody("");await load();}setBusy(false);}
  async function remove(id:string){const {error:e}=await createClient().from("cp_community_posts").delete().eq("id",id);if(e)setError("تعذر حذف المشاركة.");else setPosts(p=>p.filter(x=>x.id!==id));}
