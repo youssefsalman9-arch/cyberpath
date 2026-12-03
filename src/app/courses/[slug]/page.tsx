@@ -8,7 +8,7 @@ type Path={id:string;title:string;description:string;level:string;duration:strin
 export default function CourseDetailPage(){
  const {slug}=useParams<{slug:string}>();
  const [path,setPath]=useState<Path|null>(null);const [lessons,setLessons]=useState<Lesson[]>([]);const [done,setDone]=useState<string[]>([]);const [loading,setLoading]=useState(true);const [error,setError]=useState("");
- useEffect(()=>{let live=true;(async()=>{const sb=createClient();const {data:{user}}=await sb.auth.getUser();if(!user){window.location.assign("/");return;}
+ useEffect(()=>{let live=true;(async()=>{const sb=createClient();const {data:{user}}=await sb.auth.getUser();if(!user){window.location.assign("/login");return;}
  const {data:p,error:pe}=await sb.from("cp_learning_paths").select("id,title,description,level,duration").eq("slug",slug).single();
  if(pe||!p){if(live){setError("المسار غير موجود أو غير منشور.");setLoading(false);}return;}
  const [ls,progress,enrollment]=await Promise.all([sb.from("cp_lessons").select("id,slug,title,summary,duration_minutes,sort_order").eq("path_id",p.id).eq("published",true).order("sort_order"),sb.from("cp_lesson_progress").select("lesson_id").eq("user_id",user.id),sb.from("cp_enrollments").select("id").eq("user_id",user.id).eq("path_id",p.id).maybeSingle()]);
