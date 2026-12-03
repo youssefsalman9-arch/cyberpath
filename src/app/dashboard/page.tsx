@@ -115,12 +115,13 @@ export default function DashboardPage() {
         <section className="dashboard-panel resource-panel" id="resources">
           <div className="panel-heading"><div><span className="dashboard-kicker">EXPLORE MORE</span><h3>مساحتك للتطوير</h3></div></div>
           <div className="feature-grid">
-            <div><span>⌁</span><strong>AI Learning Assistant</strong><small>مساعد ذكي للتعلم — قيد التجهيز</small></div>
-            <div><span>⚑</span><strong>CTF Challenges</strong><small>تحديات عملية آمنة — قيد التجهيز</small></div>
-            <div><span>▣</span><strong>Virtual Labs</strong><small>معامل افتراضية — قيد التجهيز</small></div>
-            <div><span>✧</span><strong>Certificates</strong><small>شهادات الإنجاز — قيد التجهيز</small></div>
-            <div><span>◎</span><strong>Community</strong><small>مجتمع المتعلمين — قيد التجهيز</small></div>
-            <div><span>▦</span><strong>Study Planner</strong><small>منظم الدراسة — قيد التجهيز</small></div>
+            <Link href="/features/assistant"><span>⌁</span><strong>AI Learning Assistant</strong><small>مساعد تعليمي إرشادي</small></Link>
+            <Link href="/features/ctf"><span>⚑</span><strong>CTF Challenges</strong><small>تحديات توعوية آمنة</small></Link>
+            <Link href="/features/labs"><span>▣</span><strong>Virtual Labs</strong><small>محاكاة أوامر تعليمية</small></Link>
+            <Link href="/features/certificates"><span>✧</span><strong>Certificates</strong><small>متابعة الإنجازات</small></Link>
+            <Link href="/features/community"><span>◎</span><strong>Community</strong><small>مساحة المجتمع</small></Link>
+            <Link href="/features/planner"><span>▦</span><strong>Study Planner</strong><small>منظم الدراسة</small></Link>
+            <Link href="/features/analytics"><span>◫</span><strong>Admin Analytics</strong><small>إحصائيات المحتوى</small></Link>
           </div>
         </section>
         <footer className="dashboard-footer"><span>© 2026 CyberPath 2.0</span><Link href="/">العودة للرئيسية</Link><span>LEARN · PRACTICE · GROW</span></footer>
