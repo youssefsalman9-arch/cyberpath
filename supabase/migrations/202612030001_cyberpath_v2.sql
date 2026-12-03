@@ -234,3 +234,19 @@ on conflict (id) do nothing;
 -- Optional personal profile details
 alter table public.cp_profiles
   add column if not exists birth_date date;
+
+
+-- Public guest access to the published learning catalog.
+drop policy if exists "cp paths read published" on public.cp_learning_paths;
+create policy "cp paths read published" on public.cp_learning_paths
+  for select to anon, authenticated using (published or public.cp_is_admin());
+
+drop policy if exists "cp lessons read published" on public.cp_lessons;
+create policy "cp lessons read published" on public.cp_lessons
+  for select to anon, authenticated using (published or public.cp_is_admin());
+
+drop policy if exists "cp resources read published" on public.cp_resources;
+create policy "cp resources read published" on public.cp_resources
+  for select to anon, authenticated using (published or public.cp_is_admin());
+
+grant select on public.cp_learning_paths, public.cp_lessons, public.cp_resources to anon;
