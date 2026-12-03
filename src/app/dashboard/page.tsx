@@ -14,7 +14,7 @@ export default function DashboardPage() {
   const [email, setEmail] = useState("");
   const [counts, setCounts] = useState<Counts>(emptyCounts);
   const [loading, setLoading] = useState(true);
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState("");\n  const [pathItems, setPathItems] = useState<{id:string;title:string;slug:string}[]>([]);\n  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -37,7 +37,7 @@ export default function DashboardPage() {
         ["lesson_progress", "completed"],
       ] as const;
 
-      const results = await Promise.all(tables.map(async ([table]) => {
+      const [results, pathResult, profileResult] = await Promise.all([Promise.all(tables.map(async ([table]) => {
         const { count, error } = await supabase.from(table).select("*", { count: "exact", head: true });
         return { count: count ?? 0, error };
       }));
@@ -68,7 +68,7 @@ export default function DashboardPage() {
         <div className="dashboard-menu-label">WORKSPACE</div>
         <Link className="dashboard-nav active" href="/dashboard"><span>▦</span> لوحة التحكم</Link>
         <Link className="dashboard-nav" href="/courses"><span>⌘</span> مسارات التعلم</Link>
-        <Link className="dashboard-nav" href="/resources"><span>◫</span> المكتبة</Link>
+        <Link className="dashboard-nav" href="/resources"><span>◫</span> المكتبة</Link>\n        <Link className="dashboard-nav" href="/community"><span>◎</span> المجتمع</Link>\n        {isAdmin && <Link className="dashboard-nav" href="/admin"><span>⚙</span> الإدارة</Link>}
         <a className="dashboard-nav" href="#progress"><span>◷</span> تقدمي</a>
         <div className="dashboard-side-bottom"><span className="status-dot" /> المنصة تعمل بنسخة التطوير <small>CYBERPATH 2.0</small></div>
       </aside>
@@ -98,9 +98,8 @@ export default function DashboardPage() {
             <div className="panel-heading"><div><span className="dashboard-kicker">KEEP LEARNING</span><h3>ابدأ رحلتك التعليمية</h3></div><span className="panel-icon">↗</span></div>
             <p>اختَر المجال الذي تريد بناء أساس قوي فيه، وتابع الدروس والموارد التعليمية المتاحة.</p>
             <div className="dashboard-path-list">
-              <div><span className="path-number">01</span><div><strong>أساسيات الشبكات</strong><small>Networking Fundamentals</small></div><span className="path-arrow">↗</span></div>
-              <div><span className="path-number">02</span><div><strong>مقدمة في الأمن السيبراني</strong><small>Cybersecurity Foundations</small></div><span className="path-arrow">↗</span></div>
-              <div><span className="path-number">03</span><div><strong>Linux للمبتدئين</strong><small>Linux Essentials</small></div><span className="path-arrow">↗</span></div>
+              {pathItems.slice(0,4).map((path,index)=><Link href={"/courses/"+path.slug} key={path.id}><span className="path-number">{String(index+1).padStart(2,"0")}</span><div><strong>{path.title}</strong><small>Learning Path</small></div><span className="path-arrow">↗</span></Link>)}
+              {pathItems.length===0&&<p>لا توجد مسارات منشورة بعد.</p>}
             </div>
             <Link href="/courses" className="dashboard-action">استكشف المسارات <span>←</span></Link>
           </section>
