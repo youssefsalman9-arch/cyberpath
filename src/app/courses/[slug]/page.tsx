@@ -8,11 +8,14 @@ type Path={id:string;title:string;description:string;level:string;duration:strin
 export default function CourseDetailPage(){
  const {slug}=useParams<{slug:string}>();
  const [path,setPath]=useState<Path|null>(null);const [lessons,setLessons]=useState<Lesson[]>([]);const [done,setDone]=useState<string[]>([]);const [loading,setLoading]=useState(true);const [error,setError]=useState("");
- useEffect(()=>{let live=true;(async()=>{const sb=createClient();const {data:{user}}=await sb.auth.getUser();if(!user){window.location.assign("/login");return;}
+ useEffect(()=>{let live=true;(async()=>{const sb=createClient();const {data:{user}}=await sb.auth.getUser();
  const {data:p,error:pe}=await sb.from("cp_learning_paths").select("id,title,description,level,duration").eq("slug",slug).single();
  if(pe||!p){if(live){setError("المسار غير موجود أو غير منشور.");setLoading(false);}return;}
- const [ls,progress,enrollment]=await Promise.all([sb.from("cp_lessons").select("id,slug,title,summary,duration_minutes,sort_order").eq("path_id",p.id).eq("published",true).order("sort_order"),sb.from("cp_lesson_progress").select("lesson_id").eq("user_id",user.id),sb.from("cp_enrollments").select("id").eq("user_id",user.id).eq("path_id",p.id).maybeSingle()]);
- if(!live)return;setPath(p as Path);setLessons((ls.data??[]) as Lesson[]);setDone((progress.data??[]).map(x=>x.lesson_id));if(!enrollment.data){await sb.from("cp_enrollments").upsert({user_id:user.id,path_id:p.id},{onConflict:"user_id,path_id"});}if(ls.error)setError("تعذر تحميل الدروس.");setLoading(false);
+ const {data:ls,error:lessonError}=await sb.from("cp_lessons").select("id,slug,title,summary,duration_minutes,sort_order").eq("path_id",p.id).eq("published",true).order("sort_order");
+ const progress=user?await sb.from("cp_lesson_progress").select("lesson_id").eq("user_id",user.id):{data:[] as {lesson_id:string}[]};
+ if(!live)return;setPath(p as Path);setLessons((ls??[]) as Lesson[]);setDone((progress.data??[]).map(x=>x.lesson_id));
+ if(user){const {data:enrollment}=await sb.from("cp_enrollments").select("id").eq("user_id",user.id).eq("path_id",p.id).maybeSingle();if(!enrollment)await sb.from("cp_enrollments").upsert({user_id:user.id,path_id:p.id},{onConflict:"user_id,path_id"});}
+ if(lessonError)setError("تعذر تحميل الدروس.");setLoading(false);
  })();return()=>{live=false;}},[slug]);
  const percent=lessons.length?Math.round(done.filter(id=>lessons.some(l=>l.id===id)).length/lessons.length*100):0;
  return <main className="feature-page" dir="rtl"><header className="feature-top"><Link href="/dashboard" className="feature-brand">C <span>CyberPath</span></Link><Link href="/courses" className="feature-back">كل المسارات</Link></header>
