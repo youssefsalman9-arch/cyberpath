@@ -4,71 +4,42 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
-type Row = Record<string, unknown>;
-
-function textValue(row: Row, keys: string[], fallback: string) {
-  for (const key of keys) {
-    const value = row[key];
-    if (typeof value === "string" && value.trim()) return value;
-    if (typeof value === "number") return String(value);
-  }
-  return fallback;
-}
-
+type PathRow = { id: string; slug: string; title: string; description: string; level: string; duration: string };
 export default function CoursesPage() {
-  const [items, setItems] = useState<Row[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [items,setItems]=useState<PathRow[]>([]);
+  const [joined,setJoined]=useState<string[]>([]);
+  const [loading,setLoading]=useState(true);
+  const [error,setError]=useState("");
+  const [busy,setBusy]=useState("");
+  const supabase=createClient();
 
-  useEffect(() => {
-    let active = true;
-    async function load() {
-      const { data, error: queryError } = await createClient()
-        .from("learning_paths").select("*").limit(100);
-      if (!active) return;
-      if (queryError) setError("تعذر تحميل المسارات. قد تحتاج الجداول إلى صلاحيات قراءة (RLS) في Supabase.");
-      else setItems((data ?? []) as Row[]);
-      setLoading(false);
-    }
-    load();
-    return () => { active = false; };
-  }, []);
+  useEffect(()=>{let live=true;(async()=>{
+    const {data:{user}}=await supabase.auth.getUser();
+    if(!user){window.location.assign("/");return;}
+    const [paths,enrollments]=await Promise.all([
+      supabase.from("cp_learning_paths").select("id,slug,title,description,level,duration").eq("published",true).order("sort_order"),
+      supabase.from("cp_enrollments").select("path_id").eq("user_id",user.id)
+    ]);
+    if(!live)return;
+    if(paths.error)setError("تعذر تحميل المسارات. تأكد من تشغيل ملف إعداد قاعدة البيانات في Supabase.");
+    else setItems((paths.data??[]) as PathRow[]);
+    setJoined((enrollments.data??[]).map(x=>x.path_id));
+    setLoading(false);
+  })();return()=>{live=false;};},[]);
 
-  return (
-    <main className="dashboard-shell">
-      <aside className="dashboard-sidebar">
-        <Link href="/" className="brand"><span className="brand-mark">C</span><span>Cyber<span className="brand-light">Path</span><small>LEARN · PRACTICE · GROW</small></span></Link>
-        <div className="dashboard-menu-label">WORKSPACE</div>
-        <Link className="dashboard-nav" href="/dashboard">▦ لوحة التحكم</Link>
-        <Link className="dashboard-nav active" href="/courses">⌘ مسارات التعلم</Link>
-        <Link className="dashboard-nav" href="/resources">◫ المكتبة</Link>
-      </aside>
-      <section className="dashboard-main">
-        <header className="dashboard-header">
-          <div><span className="dashboard-kicker">LEARNING PATHS</span><h1>مسارات التعلم</h1></div>
-          <Link className="dashboard-action" href="/dashboard">العودة للوحة التحكم</Link>
-        </header>
-        <section className="dashboard-welcome">
-          <div><span className="dashboard-kicker">LEARN WITH DIRECTION</span><h2>اختر مسارك القادم</h2><p>المسارات المعروضة هنا يتم تحميلها مباشرة من قاعدة بيانات CyberPath.</p></div>
-          <div className="welcome-symbol">⌘</div>
-        </section>
-        {loading ? <p className="dashboard-notice">جاري تحميل المسارات...</p> : error ? <p className="dashboard-notice" role="alert">{error}</p> : items.length === 0 ? <section className="dashboard-panel"><h3>لا توجد مسارات منشورة حتى الآن</h3><p>عند إضافة مسارات إلى قاعدة البيانات ستظهر هنا تلقائياً.</p></section> : (
-          <div className="dashboard-catalog">
-            {items.map((item, index) => {
-              const id = textValue(item, ["id", "slug"], String(index + 1));
-              return <article className="dashboard-panel catalog-card" key={id}>
-                <span className="dashboard-kicker">PATH {String(index + 1).padStart(2, "0")}</span>
-                <h3>{textValue(item, ["title", "name", "path_name"], "مسار تعليمي")}</h3>
-                <p>{textValue(item, ["description", "summary", "overview"], "مسار تعليمي من CyberPath.")}</p>
-                <div className="catalog-meta">
-                  <span>{textValue(item, ["level", "difficulty"], "مستوى غير محدد")}</span>
-                  <span>{textValue(item, ["duration", "estimated_duration"], "المدة غير محددة")}</span>
-                </div>
-              </article>;
-            })}
-          </div>
-        )}
-      </section>
-    </main>
-  );
+  async function enroll(pathId:string){
+    setBusy(pathId);setError("");
+    const {data:{user}}=await supabase.auth.getUser();
+    if(!user){window.location.assign("/");return;}
+    const {error:insertError}=await supabase.from("cp_enrollments").upsert({user_id:user.id,path_id:pathId},{onConflict:"user_id,path_id"});
+    if(insertError)setError("لم نتمكن من تسجيلك في المسار. تحقق من إعداد قاعدة البيانات والصلاحيات.");
+    else setJoined(current=>current.includes(pathId)?current:[...current,pathId]);
+    setBusy("");
+  }
+
+  return <main className="dashboard-shell"><aside className="dashboard-sidebar"><Link href="/" className="brand"><span className="brand-mark">C</span><span>Cyber<span className="brand-light">Path</span><small>LEARN · PRACTICE · GROW</small></span></Link><div className="dashboard-menu-label">WORKSPACE</div><Link className="dashboard-nav" href="/dashboard">▦ لوحة التحكم</Link><Link className="dashboard-nav active" href="/courses">⌘ مسارات التعلم</Link><Link className="dashboard-nav" href="/resources">◫ المكتبة</Link></aside>
+  <section className="dashboard-main"><header className="dashboard-header"><div><span className="dashboard-kicker">LEARNING PATHS</span><h1>مسارات التعلم</h1></div><Link className="dashboard-action" href="/dashboard">لوحة التحكم</Link></header>
+  <section className="dashboard-welcome"><div><span className="dashboard-kicker">LEARN WITH DIRECTION</span><h2>اختر مسارك القادم</h2><p>سجّل في المسار، ادرس الدروس بالترتيب، وتابع إنجازك خطوة بخطوة.</p></div><div className="welcome-symbol">⌘</div></section>
+  {loading?<p className="dashboard-notice">جاري تحميل المسارات...</p>:error&&items.length===0?<p className="dashboard-notice" role="alert">{error}</p>:items.length===0?<section className="dashboard-panel"><h3>لا توجد مسارات منشورة</h3></section>:<div className="dashboard-catalog">{items.map((item,index)=><article className="dashboard-panel catalog-card" key={item.id}><span className="dashboard-kicker">PATH {String(index+1).padStart(2,"0")}</span><h3>{item.title}</h3><p>{item.description}</p><div className="catalog-meta"><span>{item.level}</span><span>{item.duration}</span></div><div className="feature-actions"><Link className="dashboard-action" href={"/courses/"+item.slug}>عرض الدروس</Link>{joined.includes(item.id)?<span className="feature-enrolled">مسجل بالفعل</span>:<button className="feature-action-button" disabled={busy===item.id} onClick={()=>enroll(item.id)}>{busy===item.id?"جاري التسجيل...":"سجل في المسار"}</button>}</div></article>)}</div>}
+  {error&&items.length>0&&<p className="dashboard-notice" role="alert">{error}</p>}</section></main>;
 }
