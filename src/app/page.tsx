@@ -68,6 +68,16 @@ export default function Home() {
     else { setMessage(t.authReady); setShowAuth(false); router.push("/dashboard"); }
   }
 
+  async function handleGoogleLogin() {
+    if (!supabaseConfigured) { setMessage(t.configError); return; }
+    setBusy(true);
+    const { error } = await createClient().auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.origin + "/dashboard" }
+    });
+    if (error) { setMessage(error.message || t.authError); setBusy(false); }
+  }
+
   async function handleLogout() {
     if (!supabaseConfigured) return;
     await createClient().auth.signOut();
@@ -80,6 +90,6 @@ export default function Home() {
     <section className="paths" id="paths"><div className="section-head"><div><div className="eyebrow"><span/>LEARNING JOURNEY</div><h2>{t.section}</h2><p>{t.sub}</p></div><span className="section-number">01 — 03</span></div><div className="cards">{t.cards.map((card,i)=><article className="path-card" key={card[0]}><div className="card-top"><span>0{i+1}</span><span className="card-icon">{["⌘","◈","$_"][i]}</span></div><h3>{card[0]}</h3><p>{card[1]}</p><button className="card-link" onClick={() => { if (userEmail) { router.push("/courses"); } else { setMode("login"); setMessage(""); setShowAuth(true); } }}>ابدأ التعلم <span>↗</span></button></article>)}</div></section>
     <section className="about" id="about"><span className="about-mark">C.</span><div><div className="eyebrow"><span/>ABOUT CYBERPATH</div><h2>Learn with direction.<br/><em>Grow with purpose.</em></h2></div><p>{t.footer}</p></section>
     <footer><a className="brand" href="#"><span className="brand-mark">C</span><span>Cyber<span className="brand-light">Path</span></span></a><small>© 2026 CyberPath. Built for curious minds.</small><small>VERSION 2.0 · FOUNDATION</small></footer>
-    {showAuth && <div className="modal-backdrop" onMouseDown={(e) => {if(e.target === e.currentTarget)setShowAuth(false);}}><section className="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button className="modal-close" onClick={() => setShowAuth(false)} aria-label={t.close}>×</button><div className="eyebrow"><span/>CYBERPATH ACCOUNT</div><h2 id="auth-title">{mode === "login" ? t.login : t.signup}</h2><p className="auth-intro">{t.welcome} — CyberPath</p><form onSubmit={handleAuth}><label>{t.email}<input type="email" value={email} onChange={(e)=>setEmail(e.target.value)} autoComplete="email" required /></label><label>{t.password}<input type="password" value={password} onChange={(e)=>setPassword(e.target.value)} minLength={6} autoComplete={mode === "login" ? "current-password" : "new-password"} required /></label><button className="primary auth-submit" disabled={busy}>{busy ? "..." : mode === "login" ? t.submitLogin : t.submitSignup}</button></form>{message && <p className="auth-message" role="status">{message}</p>}<button className="auth-switch" onClick={()=>{setMode(mode === "login" ? "signup" : "login");setMessage("");}}>{mode === "login" ? t.switchSignup : t.switchLogin}</button></section></div>}
+    {showAuth && <div className="modal-backdrop" onMouseDown={(e) => {if(e.target === e.currentTarget)setShowAuth(false);}}><section className="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button className="modal-close" onClick={() => setShowAuth(false)} aria-label={t.close}>×</button><div className="eyebrow"><span/>CYBERPATH ACCOUNT</div><h2 id="auth-title">{mode === "login" ? t.login : t.signup}</h2><p className="auth-intro">{t.welcome} — CyberPath</p><form onSubmit={handleAuth}><label>{t.email}<input type="email" value={email} onChange={(e)=>setEmail(e.target.value)} autoComplete="email" required /></label><label>{t.password}<input type="password" value={password} onChange={(e)=>setPassword(e.target.value)} minLength={6} autoComplete={mode === "login" ? "current-password" : "new-password"} required /></label><button className="primary auth-submit" disabled={busy}>{busy ? "..." : mode === "login" ? t.submitLogin : t.submitSignup}</button></form><button type="button" className="google-auth-button" disabled={busy} onClick={handleGoogleLogin}>متابعة باستخدام Google</button>{message && <p className="auth-message" role="status">{message}</p>}<button className="auth-switch" onClick={()=>{setMode(mode === "login" ? "signup" : "login");setMessage("");}}>{mode === "login" ? t.switchSignup : t.switchLogin}</button></section></div>}
   </main>;
 }
