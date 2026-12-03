@@ -22,7 +22,7 @@ export default function CoursesPage() {
     if(!live)return;
     if(pathError)setError("تعذر تحميل المسارات. تأكد من تشغيل ملف إعداد قاعدة البيانات في Supabase.");
     else setItems((paths??[]) as PathRow[]);
-    setJoined((enrollments.data??[]).map(x=>x.path_id));
+    setJoined((enrollments?.data??[]).map(x=>x.path_id));
     setLoading(false);
   })();return()=>{live=false;};},[]);
 
