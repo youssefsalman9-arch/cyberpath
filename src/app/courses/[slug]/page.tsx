@@ -13,7 +13,7 @@ export default function CourseDetailPage(){
  if(pe||!p){if(live){setError("المسار غير موجود أو غير منشور.");setLoading(false);}return;}
  const {data:ls,error:lessonError}=await sb.from("cp_lessons").select("id,slug,title,summary,duration_minutes,sort_order").eq("path_id",p.id).eq("published",true).order("sort_order");
  const progress=user?await sb.from("cp_lesson_progress").select("lesson_id").eq("user_id",user.id):{data:[] as {lesson_id:string}[]};
- if(!live)return;setPath(p as Path);setLessons((ls??[]) as Lesson[]);setDone((progress.data??[]).map(x=>x.lesson_id));
+ if(!live)return;const lessonRows=(ls??[]) as Lesson[];const lessonIds=new Set(lessonRows.map(x=>x.id));setPath(p as Path);setLessons(lessonRows);setDone((progress.data??[]).map(x=>x.lesson_id).filter(id=>lessonIds.has(id)));
  if(user){const {data:enrollment}=await sb.from("cp_enrollments").select("id").eq("user_id",user.id).eq("path_id",p.id).maybeSingle();if(!enrollment)await sb.from("cp_enrollments").upsert({user_id:user.id,path_id:p.id},{onConflict:"user_id,path_id"});}
  if(lessonError)setError("تعذر تحميل الدروس.");setLoading(false);
  })();return()=>{live=false;}},[slug]);
