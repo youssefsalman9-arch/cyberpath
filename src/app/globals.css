@@ -55,3 +55,6 @@
 @media(max-width:700px){.feature-admin-grid{grid-template-columns:1fr}.feature-lesson-row{align-items:flex-start}.feature-lesson-time{font-size:9px}.feature-actions{align-items:stretch}.feature-actions>*{flex:1;text-align:center}}
 
 .google-auth-button{width:100%;margin-top:12px;padding:12px;border:1px solid #31465d;border-radius:9px;background:#101c2a;color:#dbe9f7;font-size:12px;cursor:pointer}.google-auth-button:hover{border-color:#6caee5;background:#14253a}.google-auth-button:disabled{opacity:.6;cursor:wait}
+
+.feature-badges{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.feature-badges span{padding:9px 12px;border:1px solid #304155;border-radius:20px;background:#101a27;color:#8499ad;font-size:11px}.feature-badges span.unlocked{border-color:#39745f;background:#10271f;color:#91dfba}
+@media print{body{background:#fff!important;color:#111!important}.feature-page{background:#fff!important;color:#111!important;padding:20px}.feature-top,.feature-back,.feature-user,.feature-actions button{display:none!important}.feature-panel{border:1px solid #bbb!important;background:#fff!important;color:#111!important;box-shadow:none!important}.feature-certificate{background:#fff!important;color:#111!important;border:2px solid #333!important}.feature-certificate p,.feature-certificate small{color:#333!important}}
