@@ -23,14 +23,14 @@ const safeCommands: Record<string, string> = {
   "ip-info": "مفهوم تعليمي: عنوان IP يعرّف واجهة جهاز على شبكة IP. لا يتم فحص أي شبكة فعلية هنا.",
 };
 
-export default function FeaturePage() {
+function Certificates() {\n  const [items,setItems] = useState<{id:string;certificate_code:string;issued_at:string;cp_learning_paths?:{title:string}|null}[]>([]);\n  useEffect(()=>{const sb=createClient();sb.auth.getUser().then(async ({data})=>{if(!data.user)return;const {data:rows}=await sb.from("cp_certificates").select("id,certificate_code,issued_at,cp_learning_paths(title)").eq("user_id",data.user.id).order("issued_at",{ascending:false});setItems((rows??[]) as typeof items);});},[]);\n  return items.length ? <div>{items.map(item=><div className="feature-certificate" key={item.id}><span>CP</span><div><strong>{item.cp_learning_paths?.title ?? "شهادة إتمام"}</strong><p>رمز الشهادة: {item.certificate_code}</p><small>{new Date(item.issued_at).toLocaleDateString("ar-EG")}</small></div></div>)}</div> : <div className="feature-certificate"><span>CP</span><div><strong>لا توجد شهادات صادرة بعد</strong><p>تظهر الشهادة هنا بعد إكمال المسار واعتمادها من الإدارة.</p></div></div>;\n}\n\nexport default function FeaturePage() {
   const params = useParams<{ feature: string }>();
   const router = useRouter();
   const slug = params.feature;
   const feature = features[slug];
   const [email, setEmail] = useState("");
   const [task, setTask] = useState("");
-  const [tasks, setTasks] = useState<string[]>([]);
+  const [tasks, setTasks] = useState<{id:string;title:string;completed:boolean}[]>([]);
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
   const [command, setCommand] = useState("help");
@@ -51,7 +51,7 @@ export default function FeaturePage() {
   }, [router]);
 
   useEffect(() => {
-    try { setTasks(JSON.parse(window.localStorage.getItem("cyberpath-study-tasks") || "[]") as string[]); } catch { setTasks([]); }
+    const sb = createClient();\n    sb.auth.getUser().then(async ({data}) => { if (!data.user) return; const {data: rows} = await sb.from("cp_study_tasks").select("id,title,completed").eq("user_id",data.user.id).order("created_at",{ascending:false}); setTasks((rows ?? []) as {id:string;title:string;completed:boolean}[]); });
   }, []);
 
   useEffect(() => {
@@ -109,7 +109,7 @@ export default function FeaturePage() {
       {slug === "planner" && <section className="feature-panel">
         <h2>خطة مهامك</h2><p>أضف هدفًا دراسيًا صغيرًا، واحذفه من القائمة عند إتمامه. تحفظ المهام على هذا الجهاز فقط.</p>
         <form className="feature-form" onSubmit={addTask}><input value={task} onChange={e => setTask(e.target.value)} placeholder="مثال: مراجعة أساسيات TCP/IP" maxLength={100} /><button type="submit">إضافة مهمة</button></form>
-        {tasks.length ? <ul className="feature-task-list">{tasks.map((item, index) => <li key={index}><span>{item}</span><button onClick={() => toggleTask(index)}>تمت</button></li>)}</ul> : <p className="feature-empty">لا توجد مهام بعد. أضف أول هدف لك.</p>}
+        {tasks.length ? <ul className="feature-task-list">{tasks.map(item => <li key={item.id}><span>{item.title}</span><button onClick={() => toggleTask(item.id)}>حذف</button></li>)}</ul> : <p className="feature-empty">لا توجد مهام بعد. أضف أول هدف لك.</p>}
       </section>}
 
       {slug === "assistant" && <section className="feature-panel">
@@ -135,11 +135,11 @@ export default function FeaturePage() {
       </section>}
 
       {slug === "certificates" && <section className="feature-panel">
-        <h2>إنجازاتك التعليمية</h2><div className="feature-certificate"><span>CP</span><div><strong>شهادة إتمام المسار</strong><p>ستظهر الشهادات هنا بعد ربط نظام إكمال الدروس والتحقق من متطلبات المسار.</p><small>قيد الإعداد — لا توجد شهادة صادرة حاليًا</small></div></div>
+        <h2>إنجازاتك التعليمية</h2><Certificates />
       </section>}
 
       {slug === "community" && <section className="feature-panel">
-        <h2>مساحة المجتمع</h2><p>قسم المجتمع جاهز كواجهة أولية. نشر المشاركات والتعليقات يحتاج إعداد جدول المجتمع وسياسات صلاحياته في Supabase.</p><div className="feature-discussion"><strong>موضوع مقترح: كيف بدأت تعلم الشبكات؟</strong><small>شارك ملخصًا عن أول مفهوم فهمته وما الذي تريد تعلمه بعد ذلك.</small></div><div className="feature-discussion"><strong>سؤال الأسبوع: ما الفرق بين TCP وUDP؟</strong><small>ناقش الاستخدامات التعليمية لكل بروتوكول.</small></div>
+        <h2>مجتمع المتعلمين</h2><p>يمكنك الآن نشر المشاركات ومراجعة أحدث ما يشاركه المتعلمون.</p><Link className="dashboard-action" href="/community">فتح المجتمع ←</Link>
       </section>}
 
       {slug === "analytics" && <section className="feature-panel">
