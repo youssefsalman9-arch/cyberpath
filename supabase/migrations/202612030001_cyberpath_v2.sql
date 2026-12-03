@@ -219,3 +219,12 @@ on conflict do nothing;
 grant usage on schema public to authenticated;
 grant select, insert, update, delete on public.cp_profiles, public.cp_enrollments, public.cp_lesson_progress, public.cp_study_tasks, public.cp_community_posts, public.cp_community_comments, public.cp_certificates to authenticated;
 grant select, insert, update, delete on public.cp_learning_paths, public.cp_lessons, public.cp_resources to authenticated;
+
+-- Backfill profiles for accounts that existed before this migration.
+insert into public.cp_profiles (id,email,display_name)
+select id,email,coalesce(raw_user_meta_data->>'display_name','') from auth.users
+on conflict (id) do nothing;
+
+-- To grant the first administrator after running this migration, run a separate
+-- SQL statement in the Supabase SQL editor using the administrator's account email:
+-- update public.cp_profiles set role = 'admin' where email = 'YOUR_ADMIN_EMAIL';
