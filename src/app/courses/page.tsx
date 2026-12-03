@@ -21,7 +21,7 @@ export default function CoursesPage() {
     const {data:enrollments}=user ? await supabase.from("cp_enrollments").select("path_id").eq("user_id",user.id) : {data: [] as {path_id:string}[]};
     if(!live)return;
     if(pathError)setError("تعذر تحميل المسارات. تأكد من تشغيل ملف إعداد قاعدة البيانات في Supabase.");
-    else setItems((paths.data??[]) as PathRow[]);
+    else setItems((paths??[]) as PathRow[]);
     setJoined((enrollments.data??[]).map(x=>x.path_id));
     setLoading(false);
   })();return()=>{live=false;};},[]);
