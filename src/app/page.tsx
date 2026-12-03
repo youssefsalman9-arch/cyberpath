@@ -33,6 +33,7 @@ const copy = {
 };
 
 export default function Home() {
+  const router = useRouter();
   const [lang, setLang] = useState<"ar" | "en">("ar");
   const [showAuth, setShowAuth] = useState(false);
   const [mode, setMode] = useState<"login" | "signup">("login");
