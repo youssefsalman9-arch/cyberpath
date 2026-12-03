@@ -8,7 +8,7 @@ type Path={id:string;title:string;slug:string};
 const empty:Counts={paths:0,lessons:0,resources:0,enrollments:0,completed:0};
 export default function DashboardPage(){
  const router=useRouter();const [email,setEmail]=useState("");const [counts,setCounts]=useState(empty);const [paths,setPaths]=useState<Path[]>([]);const [isAdmin,setIsAdmin]=useState(false);const [loading,setLoading]=useState(true);const [notice,setNotice]=useState("");
- useEffect(()=>{let live=true;(async()=>{const sb=createClient();const {data:{user},error:userError}=await sb.auth.getUser();if(!live)return;if(userError||!user){router.replace("/");return;}setEmail(user.email??"");
+ useEffect(()=>{let live=true;(async()=>{const sb=createClient();const {data:{user},error:userError}=await sb.auth.getUser();if(!live)return;if(userError||!user){router.replace("/login");return;}setEmail(user.email??"");
  const [p,l,r,e,c,ps,profile]=await Promise.all([
  sb.from("cp_learning_paths").select("*",{count:"exact",head:true}),
  sb.from("cp_lessons").select("*",{count:"exact",head:true}),
@@ -21,7 +21,7 @@ export default function DashboardPage(){
  if(!live)return;setCounts({paths:p.count??0,lessons:l.count??0,resources:r.count??0,enrollments:e.count??0,completed:c.count??0});setPaths((ps.data??[]) as Path[]);setIsAdmin(profile.data?.role==="admin");
  if([p,l,r,e,c,ps,profile].some(x=>x.error))setNotice("بعض البيانات لم تُحمّل. تأكد من تشغيل إعداد قاعدة البيانات في Supabase.");setLoading(false);
  })();return()=>{live=false;}},[router]);
- async function signOut(){await createClient().auth.signOut();router.replace("/");}
+ async function signOut(){await createClient().auth.signOut();router.replace("/login");}
  return <main className="dashboard-shell"><aside className="dashboard-sidebar"><Link href="/" className="brand"><span className="brand-mark">C</span><span>Cyber<span className="brand-light">Path</span><small>LEARN · PRACTICE · GROW</small></span></Link><div className="dashboard-menu-label">WORKSPACE</div><Link className="dashboard-nav active" href="/dashboard">▦ لوحة التحكم</Link><Link className="dashboard-nav" href="/courses">⌘ مسارات التعلم</Link><Link className="dashboard-nav" href="/resources">◫ المكتبة</Link><Link className="dashboard-nav" href="/community">◎ المجتمع</Link>{isAdmin&&<Link className="dashboard-nav" href="/admin">⚙ الإدارة</Link>}<a className="dashboard-nav" href="#progress">◷ تقدمي</a><div className="dashboard-side-bottom"><span className="status-dot"/> نسخة CyberPath 2.0<small>LEARN · PRACTICE · GROW</small></div></aside>
  <section className="dashboard-main"><header className="dashboard-header"><div><span className="dashboard-kicker">STUDENT WORKSPACE</span><h1>لوحة التحكم</h1></div><div className="dashboard-user"><Link href="/profile" className="dashboard-profile-link" aria-label="الملف الشخصي" title="الملف الشخصي">♙</Link><button onClick={signOut}>خروج</button></div></header>
  <section className="dashboard-welcome"><div><span className="dashboard-kicker">YOUR LEARNING JOURNEY</span><h2>أهلاً بك في CyberPath</h2><p>تابع مساراتك ودروسك ومهامك التعليمية من مكان واحد.</p></div><div className="welcome-symbol">⌘</div></section>
