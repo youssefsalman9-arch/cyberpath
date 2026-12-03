@@ -6,6 +6,7 @@ The legacy site remains preserved. Deploy only from `cyberpath-v2-foundation`.
 1. Run migrations in order:
    - `supabase/migrations/202612030001_cyberpath_v2.sql`
    - `supabase/migrations/202612030002_certificate_verification.sql`
+   - `supabase/migrations/202612030003_integrity_and_profile_permissions.sql`
 2. Keep the existing public Supabase URL and publishable/anon key in Vercel environment variables.
 3. Do not expose a service-role key in browser code.
 
