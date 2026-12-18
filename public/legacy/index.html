@@ -173,16 +173,6 @@
                     <span id="share-copy-btn-text">نسخ رابط الصفحة الحالي</span>
                 </button>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                    <a href="https://app.netlify.com/drop" target="_blank" rel="noopener noreferrer" class="p-3.5 rounded-xl bg-lightBg dark:bg-darkBg border border-lightBorder dark:border-darkBorder hover:border-lightBlue/50 dark:hover:border-darkCyan/50 transition-colors space-y-1">
-                        <div class="font-mono font-bold text-xs text-lightBlue dark:text-darkCyan">Netlify Drop</div>
-                        <p id="share-netlify-tip" class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">احفظ الملف باسم index.html داخل مجلد واسحبه هنا لتحصل على رابط دائم في 30 ثانية.</p>
-                    </a>
-                    <a href="https://pages.github.com/" target="_blank" rel="noopener noreferrer" class="p-3.5 rounded-xl bg-lightBg dark:bg-darkBg border border-lightBorder dark:border-darkBorder hover:border-lightEmerald/50 dark:hover:border-darkEmerald/50 transition-colors space-y-1">
-                        <div class="font-mono font-bold text-xs text-lightEmerald dark:text-darkEmerald">GitHub Pages</div>
-                        <p id="share-github-tip" class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">ارفع الملف باسم index.html في مستودع عام وفعّل Pages من Settings لرابط مجاني دائم.</p>
-                    </a>
-                </div>
             </div>
         </div>
     </div>
@@ -233,8 +223,6 @@
                 shareModalTitle: 'مشاركة المنصة كرابط دائم مجاني',
                 shareModalDesc: 'يمكنك نسخ الرابط الحالي مباشرة، أو رفع ملف المنصة مجاناً في أقل من دقيقة.',
                 shareCopyBtn: 'نسخ رابط الصفحة الحالي',
-                shareNetlifyTip: 'احفظ الملف باسم index.html داخل مجلد واسحبه هنا لتحصل على رابط دائم في 30 ثانية.',
-                shareGithubTip: 'ارفع الملف باسم index.html في مستودع عام وفعّل Pages من Settings لرابط مجاني دائم.',
                 toastCopied: 'تم نسخ رابط المنصة بنجاح! يمكنك مشاركته الآن.',
                 toastCopyFallback: 'يمكنك نسخ الرابط مباشرة من شريط العنوان في المتصفح.',
                 toastReset: 'تم إعادة تعيين التقدم بنجاح.',
@@ -272,8 +260,6 @@
                 thTrack: 'المسار (Track)',
                 thRole: 'الدور الأساسي في سوق العمل',
                 thFit: 'مناسب لمين؟',
-                hostingTitle: 'كيف تنشر هذه المنصة كرابط دائم مجاني لمشاركتها؟',
-                hostingDesc: 'بما أن المنصة كاملة داخل ملف HTML واحد، يمكنك استضافتها مجاناً ومشاركتها مع أي شخص في أقل من دقيقة:',
                 roadmapTitle: 'خريطة الطريق التفاعلية (4 مراحل منظمة)',
                 roadmapDesc: 'علّم على كل مهمة تنجزها عملياً. يتم حفظ تقدمك تلقائياً في متصفحك.',
                 completionRate: 'نسبة الإنجاز',
@@ -332,8 +318,6 @@
                 shareModalTitle: 'Share Platform as a Free Permanent Link',
                 shareModalDesc: 'Copy the current page URL directly, or host this single file for free in under a minute.',
                 shareCopyBtn: 'Copy Current Page Link',
-                shareNetlifyTip: 'Save this file as index.html in a folder and drag it here for a permanent HTTPS link in 30 seconds.',
-                shareGithubTip: 'Upload as index.html to a public GitHub repo and enable GitHub Pages in Settings for a free link.',
                 toastCopied: 'Platform link copied! You can share it now.',
                 toastCopyFallback: 'You can copy the page URL directly from your browser address bar.',
                 toastReset: 'Progress has been reset successfully.',
@@ -371,8 +355,6 @@
                 thTrack: 'Track',
                 thRole: 'Core Role in the Industry',
                 thFit: 'Best Suited For',
-                hostingTitle: 'How to Publish This Platform as a Permanent Free Link?',
-                hostingDesc: 'Because this entire platform is self-contained in a single HTML file, you can host and share it for free in under a minute:',
                 roadmapTitle: 'Interactive Roadmap (4 Structured Phases)',
                 roadmapDesc: 'Check off each task as you complete it hands-on. Your progress is automatically saved in your browser.',
                 completionRate: 'Completion',
@@ -774,20 +756,7 @@
             { id: 'port_4', title: { ar: 'توثيق مشروع Home Lab وسيرة ذاتية تقنية جاهزة', en: 'Documented Home Lab & Technical CV' }, desc: { ar: 'توثيق معمارية لاب Active Directory أو Wazuh SIEM وتجهيز CV يركز على مشاريعك العملية.', en: 'Document your AD or Wazuh SOC Home Lab architecture and craft a project-focused CV.' } }
         ];
 
-        const HOSTING_TIPS = [
-            {
-                name: 'Netlify Drop',
-                badge: { ar: 'الأسرع (30 ثانية)', en: 'Fastest (30 Seconds)' },
-                steps: { ar: 'احفظ هذا الملف باسم index.html داخل مجلد، ثم افتح app.netlify.com/drop واسحب المجلد هناك لتحصل فوراً على رابط HTTPS دائم ومجاني.', en: 'Save this file as index.html inside a folder, visit app.netlify.com/drop, and drag-and-drop it for an instant free HTTPS link.' },
-                url: 'https://app.netlify.com/drop'
-            },
-            {
-                name: 'GitHub Pages',
-                badge: { ar: 'احترافي للمطورين', en: 'Best for Portfolio' },
-                steps: { ar: 'أنشئ مستودعاً عاماً على GitHub، ارفع الملف باسم index.html، ثم فعّل GitHub Pages من Settings > Pages لتحصل على رابط مجاني دائم.', en: 'Create a public GitHub repository, upload this file as index.html, and enable GitHub Pages under Settings > Pages.' },
-                url: 'https://pages.github.com/'
-            }
-        ];
+        
 
         /* =========================================================
            3. STATE MANAGEMENT & LOCALSTORAGE
@@ -893,8 +862,6 @@
             document.getElementById('share-modal-title').textContent = t.shareModalTitle;
             document.getElementById('share-modal-desc').textContent = t.shareModalDesc;
             document.getElementById('share-copy-btn-text').textContent = t.shareCopyBtn;
-            document.getElementById('share-netlify-tip').textContent = t.shareNetlifyTip;
-            document.getElementById('share-github-tip').textContent = t.shareGithubTip;
         }
 
         function toggleTheme() {
@@ -1002,21 +969,6 @@
                 `;
             }).join('');
 
-            const hostingCards = HOSTING_TIPS.map(h => `
-                <div class="bg-lightBg dark:bg-darkBg border border-lightBorder dark:border-darkBorder rounded-xl p-5 flex flex-col justify-between gap-3">
-                    <div class="space-y-2">
-                        <div class="flex items-center justify-between gap-2">
-                            <h4 class="font-mono font-bold text-lightText dark:text-white">${h.name}</h4>
-                            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-lg bg-lightEmerald/10 dark:bg-darkEmerald/10 text-lightEmerald dark:text-darkEmerald border border-lightEmerald/20 dark:border-darkEmerald/20">${h.badge[L]}</span>
-                        </div>
-                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${h.steps[L]}</p>
-                    </div>
-                    <a href="${h.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-lightBlue dark:text-darkCyan hover:underline">
-                        <span>${h.url.replace('https://', '')}</span>
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                    </a>
-                </div>
-            `).join('');
 
             document.getElementById('section-overview').innerHTML = `
                 <!-- Clean Calm Hero -->
@@ -1111,16 +1063,7 @@
                     </div>
                 </div>
 
-                <!-- Quick Hosting Guide Card -->
-                <div class="bg-lightCard dark:bg-darkCard border border-lightBorder dark:border-darkBorder rounded-2xl p-6 shadow-sm space-y-4">
-                    <div>
-                        <h2 class="text-lg font-bold text-lightText dark:text-white">${t.hostingTitle}</h2>
-                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">${t.hostingDesc}</p>
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        ${hostingCards}
-                    </div>
-                </div>
+
             `;
         }
 
