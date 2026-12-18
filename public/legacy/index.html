@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" class="dark">
+<html lang="en" dir="ltr" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -41,8 +41,9 @@
             }
         };
     </script>
+<style>#lang-toggle-btn{display:none!important}</style>
 </head>
-<body class="bg-lightBg dark:bg-darkBg text-lightText dark:text-slate-100 font-arabic antialiased transition-colors duration-300 min-h-screen flex flex-col overflow-x-hidden selection:bg-lightBlue/20 dark:selection:bg-darkCyan/20">
+<body class="bg-lightBg dark:bg-darkBg text-lightText dark:text-slate-100 font-english antialiased transition-colors duration-300 min-h-screen flex flex-col overflow-x-hidden selection:bg-lightBlue/20 dark:selection:bg-darkCyan/20">
 
     <!-- Subtle Ambient Background Glow -->
     <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
@@ -810,11 +811,12 @@
         };
 
         function loadState() {
+            state.lang = 'en';
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
                     const saved = JSON.parse(raw);
-                    if (saved.lang === 'ar' || saved.lang === 'en') state.lang = saved.lang;
+                    state.lang = 'en';
                     if (saved.theme === 'dark' || saved.theme === 'light') state.theme = saved.theme;
                     if (saved.selectedTrack === 'red' || saved.selectedTrack === 'blue') state.selectedTrack = saved.selectedTrack;
                     if (Array.isArray(saved.completedTasks)) state.completedTasks = saved.completedTasks;
@@ -860,6 +862,7 @@
         }
 
         function applyLanguageMeta() {
+            state.lang = 'en';
             const html = document.documentElement;
             const body = document.body;
             const t = UI_TEXT[state.lang];
@@ -903,7 +906,7 @@
         }
 
         function toggleLanguage() {
-            state.lang = state.lang === 'ar' ? 'en' : 'ar';
+            state.lang = 'en';
             saveState();
             applyLanguageMeta();
             renderAll();
