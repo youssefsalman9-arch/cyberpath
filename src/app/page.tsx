@@ -1,10 +1,4 @@
-"use client";
-
-import { useState } from "react";
-
 export default function Home() {
-  const [showV2, setShowV2] = useState(false);
-
   return (
     <main style={{ position: "fixed", inset: 0, overflow: "hidden", background: "#0b1120" }}>
       <iframe
@@ -15,8 +9,6 @@ export default function Home() {
       />
       <a
         href="/dashboard"
-        onMouseEnter={() => setShowV2(true)}
-        onMouseLeave={() => setShowV2(false)}
         style={{
           position: "fixed",
           zIndex: 50,
