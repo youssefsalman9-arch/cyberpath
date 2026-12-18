@@ -22,16 +22,16 @@ export default function LoginPage() {
     const supabase = createClient();
     if (mode === "signin") {
       const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-      if (authError) setError("تعذر تسجيل الدخول. راجع البريد وكلمة المرور وحاول مرة أخرى.");
+      if (authError) setError("Unable to sign in. Check your email and password, then try again.");
       else router.replace("/dashboard");
     } else {
       const { data, error: authError } = await supabase.auth.signUp({
         email: email.trim(), password,
         options: { data: { display_name: displayName.trim() }, emailRedirectTo: window.location.origin + "/auth/callback" }
       });
-      if (authError) setError("تعذر إنشاء الحساب. تأكد من البيانات وحاول مرة أخرى.");
+      if (authError) setError("Unable to create your account. Check your details and try again.");
       else if (data.session) router.replace("/dashboard");
-      else setMessage("تم إنشاء الحساب. راجع بريدك الإلكتروني لتأكيده، ثم سجّل الدخول.");
+      else setMessage("Your account has been created. Check your email to confirm it, then sign in.");
     }
     setBusy(false);
   }
@@ -42,27 +42,27 @@ export default function LoginPage() {
       provider: "google",
       options: { redirectTo: window.location.origin + "/auth/callback" }
     });
-    if (authError) { setError("تسجيل Google غير مُفعّل بعد في إعدادات Supabase."); setBusy(false); }
+    if (authError) { setError("Google sign-in is not enabled in Supabase yet."); setBusy(false); }
   }
 
   return (
-    <main className="login-page" dir="rtl">
+    <main className="login-page" dir="ltr">
       <section className="login-card">
         <Link href="/" className="login-brand"><span className="brand-mark">C</span><span>Cyber<span className="brand-light">Path</span><small>LEARN · PRACTICE · GROW</small></span></Link>
         <span className="dashboard-kicker">CYBERPATH 2.0</span>
-        <h1>{mode === "signin" ? "مرحبًا بعودتك" : "إنشاء حساب جديد"}</h1>
-        <p className="login-intro">سجّل الدخول لمتابعة مساراتك وحفظ تقدمك التعليمي.</p>
+        <h1>{mode === "signin" ? "Welcome back" : "Create your account"}</h1>
+        <p className="login-intro">Sign in to continue your learning paths and save your progress.</p>
         <form className="login-form" onSubmit={submit}>
-          {mode === "signup" && <label>الاسم الظاهر<input value={displayName} onChange={e=>setDisplayName(e.target.value)} required maxLength={80} autoComplete="name" /></label>}
-          <label>البريد الإلكتروني<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required autoComplete="email" dir="ltr" /></label>
-          <label>كلمة المرور<span className="password-field"><input type={showPassword?"text":"password"} value={password} onChange={e=>setPassword(e.target.value)} required minLength={6} autoComplete={mode==="signin"?"current-password":"new-password"} dir="ltr"/><button type="button" className="password-toggle" onClick={()=>setShowPassword(v=>!v)}>{showPassword?"إخفاء":"إظهار"}</button></span></label>
-          <button className="feature-action-button" disabled={busy}>{busy?"جاري التنفيذ...":mode==="signin"?"تسجيل الدخول":"إنشاء الحساب"}</button>
+          {mode === "signup" && <label>Display name<input value={displayName} onChange={e=>setDisplayName(e.target.value)} required maxLength={80} autoComplete="name" /></label>}
+          <label>Email address<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required autoComplete="email" dir="ltr" /></label>
+          <label>Password<span className="password-field"><input type={showPassword?"text":"password"} value={password} onChange={e=>setPassword(e.target.value)} required minLength={6} autoComplete={mode==="signin"?"current-password":"new-password"} dir="ltr"/><button type="button" className="password-toggle" onClick={()=>setShowPassword(v=>!v)}>{showPassword?"Hide":"Show"}</button></span></label>
+          <button className="feature-action-button" disabled={busy}>{busy?"Please wait...":mode==="signin"?"Sign in":"Create account"}</button>
         </form>
         {error&&<p className="login-error" role="alert">{error}</p>}
         {message&&<p className="login-message" role="status">{message}</p>}
-        <button className="login-google" type="button" onClick={googleSignIn} disabled={busy}>المتابعة باستخدام Google</button>
-        <button className="login-switch" type="button" onClick={()=>{setMode(v=>v==="signin"?"signup":"signin");setError("");setMessage("");}}>{mode==="signin"?"ليس لديك حساب؟ أنشئ حسابًا":"لديك حساب بالفعل؟ سجّل الدخول"}</button>
-        <Link href="/" className="login-guest">المتابعة كزائر إلى الموقع الأساسي</Link>
+        <button className="login-google" type="button" onClick={googleSignIn} disabled={busy}>Continue with Google</button>
+        <button className="login-switch" type="button" onClick={()=>{setMode(v=>v==="signin"?"signup":"signin");setError("");setMessage("");}}>{mode==="signin"?"Don't have an account? Sign up":"Already have an account? Sign in"}</button>
+        <Link href="/" className="login-guest">Continue as a guest</Link>
       </section>
     </main>
   );
